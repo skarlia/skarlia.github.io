@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="es" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ailyn Díaz — Freelancer en TI, Datos & Mentora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      html { scroll-behavior: smooth; color-scheme: dark; }
+      body { font-family: 'Inter', system-ui, sans-serif; background-color: #09090b; color: #f4f4f5; overflow-x: hidden; }
+      .bg-grid-pattern {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+      .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
+      .animate-slide-up { animation: slideUp 0.45s ease-out forwards; }
+    </style>
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      function Icon({ name, className = 'h-4 w-4' }) {
+        const ref = useRef(null);
+        useEffect(() => {
+          if (ref.current && window.lucide && window.lucide.icons[name]) {
+            const svg = window.lucide.createElement(window.lucide.icons[name]);
+            svg.setAttribute('class', className);
+            ref.current.innerHTML = '';
+            ref.current.appendChild(svg);
+          }
+        }, [name, className]);
+        return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+      }
+
+      const SERVICES = [
+        { id: 'data-bi', title: 'Ciencia de Datos & BI', subtitle: 'Analítica y Visualización', description: 'Tableros, análisis y decisiones con datos.', tags: ['Python', 'SQL', 'PowerBI'], accent: 'blue', icon: 'BarChart3' },
+        { id: 'automation-it', title: 'Automatización & TI', subtitle: 'Ingeniería y Flujos', description: 'Procesos automáticos y desarrollo a medida.', tags: ['Python', 'APIs', 'Cloud'], accent: 'violet', icon: 'Cpu' },
+        { id: 'mentoring-core', title: 'Tutorías & Mentorías', subtitle: 'Fundamentos 1 a 1', description: 'Clases personalizadas de Python, POO y Bases de Datos.', tags: ['Python', 'POO', 'SQL'], accent: 'blue', icon: 'GraduationCap' },
+        { id: 'mentoring-practice', title: 'Tutorías & Mentorías', subtitle: 'Proyectos & Code Review', description: 'Clases personalizadas de Python, POO y Bases de Datos enfocadas en proyectos reales.', tags: ['Python', 'POO', 'SQL'], accent: 'violet', icon: 'Code2' },
+      ];
+
+      const PROJECTS = [
+        {
+          id: 'dashboard-ventas', title: 'Dashboard para Ventas', category: 'Datos & BI',
+          summary: 'Panel ejecutivo interactivo para el seguimiento de ingresos, retención de clientes y proyección mensual conectado directamente a SQL.',
+          impact: '-65% en tiempo de reportes', tags: ['PowerBI', 'SQL', 'Python', 'DAX'],
+          demoMetrics: [{ label: 'Crecimiento Q4', value: '+24.8%' }, { label: 'Registros/día', value: '120K' }, { label: 'Precisión ETL', value: '99.9%' }],
+          visualType: 'chart',
+        },
+        {
+          id: 'script-automatizacion', title: 'Script de Automatización', category: 'Automatización',
+          summary: 'Pipeline automatizado en Python que extrae, limpia y consolida reportes financieros desde múltiples fuentes enviando alertas diarias.',
+          impact: '12+ horas ahorradas/sem', tags: ['Python', 'Pandas', 'APIs', 'Cloud'],
+          demoMetrics: [{ label: 'Ejecución', value: 'Cron 07:00' }, { label: 'Fuentes', value: '6 APIs' }, { label: 'Errores', value: '0%' }],
+          visualType: 'terminal',
+        },
+        {
+          id: 'api-integracion', title: 'API de Integración', category: 'APIs',
+          summary: 'Servicio REST escalable diseñado para sincronizar inventarios y pedidos entre un ERP legado y una tienda e-commerce en tiempo real.',
+          impact: '< 120ms latencia promedio', tags: ['Python', 'FastAPI', 'PostgreSQL', 'Docker'],
+          demoMetrics: [{ label: 'Uptime', value: '99.95%' }, { label: 'Endpoints', value: '18 REST' }, { label: 'Latencia', value: '94 ms' }],
+          visualType: 'api',
+        },
+      ];
+
+      const TUTORING_TOPICS = [
+        {
+          id: 'python', name: 'Python', level: 'Inicial a Intermedio / Avanzado',
+          description: 'Domina la lógica de programación, estructuras de datos, automatización de scripts y análisis con Pandas.',
+          points: [
+            'Fundamentos claros: variables, funciones, listas, diccionarios y manejo de errores',
+            'Automatización de archivos, Excel, CSV y consumo de APIs REST',
+            'Buenas prácticas, entornos virtuales y código limpio y mantenible',
+          ],
+        },
+        {
+          id: 'poo', name: 'POO', level: 'Programación Orientada a Objetos',
+          description: 'Aprende a diseñar software modular, escalable y fácil de mantener aplicando principios sólidos de diseño.',
+          points: [
+            'Clases, objetos, encapsulamiento, herencia y polimorfismo sin teoría abstracta',
+            'Modelado de problemas reales en arquitecturas limpias',
+            'Preparación para evaluaciones académicas y pruebas técnicas',
+          ],
+        },
+        {
+          id: 'sql', name: 'SQL & Bases de Datos', level: 'Modelado y Consultas',
+          description: 'Diseña bases de datos relacionales eficientes y escribe consultas analíticas complejas con confianza.',
+          points: [
+            'Modelado entidad-relación, normalización y claves primarias/foráneas',
+            'JOINs, subconsultas, CTEs, funciones de ventana y agregaciones',
+            'Optimización de consultas orientadas a BI y aplicaciones reales',
+          ],
+        },
+      ];
+
+      function TechAvatar() {
+        return (
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/20 via-indigo-500/15 to-violet-500/25 border border-zinc-700/80 overflow-hidden">
+            <svg viewBox="0 0 64 64" fill="none" className="h-11 w-11">
+              <circle cx="32" cy="32" r="28" fill="url(#avatarBg)" fillOpacity="0.35" />
+              <circle cx="32" cy="32" r="24" stroke="url(#avatarRing)" strokeWidth="1" strokeDasharray="3 3" opacity="0.6" />
+              <circle cx="32" cy="24" r="9.5" fill="#e4e4e7" />
+              <path d="M17 50.5C17 42.49 23.49 36 31.5 36H32.5C40.51 36 47 42.49 47 50.5V54H17V50.5Z" fill="url(#avatarTorso)" />
+              <circle cx="49" cy="18" r="2.2" fill="#60a5fa" />
+              <circle cx="15" cy="20" r="1.8" fill="#a78bfa" />
+              <defs>
+                <linearGradient id="avatarBg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stopColor="#3b82f6" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient>
+                <linearGradient id="avatarRing" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stopColor="#60a5fa" /><stop offset="1" stopColor="#a78bfa" /></linearGradient>
+                <linearGradient id="avatarTorso" x1="17" y1="36" x2="47" y2="54" gradientUnits="userSpaceOnUse"><stop stopColor="#60a5fa" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient>
+              </defs>
+            </svg>
+            <span className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-zinc-950" />
+          </div>
+        );
+      }
+
+      function App() {
+        const [mobileOpen, setMobileOpen] = useState(false);
+        const [activeCategory, setActiveCategory] = useState('Todos');
+        const [selectedTopicId, setSelectedTopicId] = useState('python');
+        const [modalOpen, setModalOpen] = useState(false);
+        const [modalSubject, setModalSubject] = useState('Diagnóstico general');
+        const [modalSubmitted, setModalSubmitted] = useState(false);
+        const [modalSending, setModalSending] = useState(false);
+        const [modalForm, setModalForm] = useState({ name: '', email: '', notes: '' });
+        const CONTACT_TOPICS = ['Datos & BI', 'Automatización & TI', 'Tutoría / Mentoría', 'Otro'];
+        const [contactSubmitted, setContactSubmitted] = useState(false);
+        const [contactSending, setContactSending] = useState(false);
+        const [contactError, setContactError] = useState('');
+        const [contactForm, setContactForm] = useState({ topic: 'Datos & BI', name: '', email: '', message: '' });
+        const [copied, setCopied] = useState(false);
+
+        const EMAIL = 'ailynsds@gmail.com';
+        const FORMSPREE_ENDPOINT = 'https://formspree.io/f/meagyezo';
+
+        const sendEmail = async (payload) => {
+          const res = await fetch(FORMSPREE_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = data.errors?.map((e) => e.message).join(', ');
+            throw new Error(msg || 'No se pudo enviar el mensaje. Intenta nuevamente.');
+          }
+        };
+
+        const openModal = (subject = 'Diagnóstico general') => {
+          setModalSubject(subject);
+          setModalSubmitted(false);
+          setModalOpen(true);
+        };
+
+        const selectedTopic = TUTORING_TOPICS.find((t) => t.id === selectedTopicId) || TUTORING_TOPICS[0];
+        const filteredProjects = activeCategory === 'Todos' ? PROJECTS : PROJECTS.filter((p) => p.category === activeCategory);
+
+        return (
+          <div className="relative min-h-screen bg-zinc-950 text-zinc-100">
+            {/* Ambient Gradients */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+              <div className="absolute inset-0 bg-grid-pattern opacity-40" />
+              <div className="absolute -top-40 left-1/4 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-blue-600/[0.11] blur-[120px]" />
+              <div className="absolute top-20 right-0 h-[30rem] w-[30rem] rounded-full bg-violet-600/[0.10] blur-[130px]" />
+            </div>
+
+            <div className="relative z-10 flex flex-col min-h-screen">
+              {/* Navbar */}
+              <header className="sticky top-0 z-40 w-full bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/80">
+                <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
+                  <a href="#inicio" className="group flex items-center gap-2.5 text-zinc-100">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-blue-400">
+                      <Icon name="Terminal" className="h-4 w-4" />
+                    </span>
+                    <span className="font-semibold tracking-[0.14em] text-sm uppercase">AILYN DÍAZ</span>
+                  </a>
+
+                  <nav className="hidden md:flex items-center gap-1">
+                    {[['Servicios', '#servicios'], ['Proyectos', '#proyectos'], ['Tutorías', '#tutorias'], ['Sobre mí', '#sobre-mi']].map(([label, href]) => (
+                      <a key={href} href={href} className="px-3.5 py-2 text-sm text-zinc-400 hover:text-zinc-100 rounded-lg hover:bg-zinc-900/70 transition-all">
+                        {label}
+                      </a>
+                    ))}
+                    <a href="#contacto" className="ml-3 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-all">
+                      Contacto
+                      <Icon name="ArrowUpRight" className="h-3.5 w-3.5" />
+                    </a>
+                  </nav>
+
+                  <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden rounded-lg p-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
+                    <Icon name={mobileOpen ? 'X' : 'Menu'} className="h-5 w-5" />
+                  </button>
+                </div>
+                {mobileOpen && (
+                  <div className="md:hidden border-t border-zinc-800 bg-zinc-950/95 px-5 py-4 space-y-1">
+                    {[['Servicios', '#servicios'], ['Proyectos', '#proyectos'], ['Tutorías', '#tutorias'], ['Sobre mí', '#sobre-mi'], ['Contacto', '#contacto']].map(([label, href]) => (
+                      <a key={href} href={href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-900">{label}</a>
+                    ))}
+                  </div>
+                )}
+              </header>
+
+              {/* Hero */}
+              <main className="flex-1">
+                <section id="inicio" className="pt-14 pb-20 sm:pt-20 sm:pb-28">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                    <div className="lg:col-span-6 space-y-8 animate-slide-up">
+                      <div className="space-y-6">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-medium text-zinc-300">
+                          <Icon name="Sparkles" className="h-3.5 w-3.5 text-blue-400" />
+                          <span>Disponible para proyectos freelance & mentorías 1:1</span>
+                        </div>
+                        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-zinc-100 leading-[1.12]">
+                          Soluciones de <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">datos</span>, tecnología y <span className="bg-gradient-to-r from-violet-400 via-indigo-300 to-blue-400 bg-clip-text text-transparent">aprendizaje</span> a medida.
+                        </h1>
+                        <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
+                          Impulso tus proyectos y te ayudo a dominar la programación con soluciones ágiles de análisis, desarrollo y mentoría.
+                        </p>
+                        <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                          <button onClick={() => openModal('Diagnóstico general')} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5">
+                            <Icon name="Calendar" className="h-4 w-4" />
+                            Agendar diagnóstico
+                            <Icon name="ArrowRight" className="h-4 w-4" />
+                          </button>
+                          <a href="#proyectos" className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900 hover:border-zinc-700 px-5 py-3 text-sm font-medium text-zinc-200 transition-all">
+                            Ver proyectos
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="pt-4">
+                        <div className="inline-flex items-center gap-4 rounded-2xl border border-zinc-800/90 bg-zinc-900/60 backdrop-blur-md p-3.5 pr-5">
+                          <TechAvatar />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-semibold text-zinc-100">Ailyn Díaz</p>
+                              <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">Online</span>
+                            </div>
+                            <p className="text-xs text-zinc-400 mt-0.5">Freelancer en TI, Datos & Mentora</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="servicios" className="lg:col-span-6 scroll-mt-24">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="font-mono text-xs uppercase tracking-wider text-zinc-500">// Servicios & Mentorías</span>
+                        <span className="text-xs text-zinc-500">Haz clic para consultar</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {SERVICES.map((s) => (
+                          <button
+                            key={s.id}
+                            onClick={() => openModal(`${s.title} (${s.subtitle})`)}
+                            className={`group text-left rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-5 transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] ${
+                              s.accent === 'violet'
+                                ? 'hover:border-violet-500/50 hover:shadow-lg hover:shadow-violet-500/10'
+                                : 'hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between mb-3.5">
+                              <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${s.accent === 'violet' ? 'bg-violet-500/10 border-violet-500/20 text-violet-400' : 'bg-blue-500/10 border-blue-500/20 text-blue-400'}`}>
+                                <Icon name={s.icon} className="h-5 w-5" />
+                              </div>
+                              <Icon name="ArrowUpRight" className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300" />
+                            </div>
+                            <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1">{s.subtitle}</p>
+                            <h2 className="text-base font-semibold text-zinc-100">{s.title}</h2>
+                            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{s.description}</p>
+                            <div className="flex flex-wrap gap-1.5 pt-4 mt-4 border-t border-zinc-800/70">
+                              {s.tags.map((tag) => (
+                                <span key={tag} className="rounded-md bg-zinc-950/80 border border-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-300">{tag}</span>
+                              ))}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Proyectos */}
+                <section id="proyectos" className="py-20 border-t border-zinc-900 scroll-mt-16">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                      <div className="space-y-2 max-w-xl">
+                        <span className="font-mono text-xs uppercase tracking-wider text-blue-400">Portafolio seleccionado</span>
+                        <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">Proyectos destacados</h2>
+                        <p className="text-zinc-400 text-sm sm:text-base">Soluciones reales orientadas a automatizar procesos y convertir datos en decisiones claras.</p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {['Todos', 'Datos & BI', 'Automatización', 'APIs'].map((cat) => (
+                          <button key={cat} onClick={() => setActiveCategory(cat)} className={`rounded-lg px-3.5 py-1.5 text-xs font-medium border transition-all ${activeCategory === cat ? 'bg-blue-500/15 border-blue-500/40 text-blue-300' : 'bg-zinc-900/50 border-zinc-800 text-zinc-400 hover:text-zinc-200'}`}>
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {filteredProjects.map((p) => (
+                        <article key={p.id} className="group flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/10">
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span className="font-mono text-[11px] uppercase text-zinc-500">{p.category}</span>
+                              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] text-emerald-300">{p.impact}</span>
+                            </div>
+                            <h3 className="text-lg font-semibold text-zinc-100 group-hover:text-blue-300 transition-colors">{p.title}</h3>
+                            <p className="text-sm text-zinc-400 leading-relaxed">{p.summary}</p>
+                            <div className="grid grid-cols-3 gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 p-2.5 text-center">
+                              {p.demoMetrics.map((m) => (
+                                <div key={m.label}>
+                                  <p className="text-xs font-semibold font-mono text-zinc-100">{m.value}</p>
+                                  <p className="text-[10px] text-zinc-500 truncate">{m.label}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap gap-1.5">
+                              {p.tags.map((t) => <span key={t} className="rounded-md bg-zinc-950 border border-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-300">{t}</span>)}
+                            </div>
+                            <button onClick={() => openModal(`Proyecto similar a: ${p.title}`)} className="text-xs text-zinc-400 hover:text-blue-400 shrink-0">Consultar →</button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Tutorías */}
+                <section id="tutorias" className="py-20 border-t border-zinc-900 scroll-mt-16">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+                    <div className="max-w-2xl space-y-3 mb-12">
+                      <span className="font-mono text-xs uppercase tracking-wider text-violet-400">Aprendizaje personalizado 1:1</span>
+                      <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">Tutorías y mentorías a tu ritmo</h2>
+                      <p className="text-zinc-400 text-sm sm:text-base">Sesiones prácticas en vivo adaptadas a estudiantes y profesionales que buscan dominar Python, POO y SQL.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                      <div className="lg:col-span-5 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-6 flex flex-col justify-between space-y-6">
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-zinc-100">¿A quiénes van dirigidas?</h3>
+                          <div className="rounded-xl border border-zinc-800/70 bg-zinc-950/60 p-4">
+                            <h4 className="text-sm font-semibold text-zinc-100">Estudiantes universitarios y de bootcamps</h4>
+                            <p className="mt-1 text-xs sm:text-sm text-zinc-400">Refuerza tus bases, prepara exámenes técnicos y saca adelante tus proyectos sin bloquearte.</p>
+                          </div>
+                          <div className="rounded-xl border border-zinc-800/70 bg-zinc-950/60 p-4">
+                            <h4 className="text-sm font-semibold text-zinc-100">Profesionales en transición o upskilling</h4>
+                            <p className="mt-1 text-xs sm:text-sm text-zinc-400">Automatiza tu trabajo con Python y SQL o da el salto hacia roles de análisis de datos.</p>
+                          </div>
+                        </div>
+                        <button onClick={() => openModal('Tutorías & Mentorías 1:1')} className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-sm font-semibold text-white transition-all">
+                          Agendar sesión de diagnóstico
+                        </button>
+                      </div>
+
+                      <div className="lg:col-span-7 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-6 space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+                          <h3 className="text-lg font-semibold text-zinc-100">Temas principales</h3>
+                          <div className="inline-flex rounded-xl bg-zinc-950 border border-zinc-800 p-1">
+                            {TUTORING_TOPICS.map((t) => (
+                              <button key={t.id} onClick={() => setSelectedTopicId(t.id)} className={`rounded-lg px-3.5 py-1.5 text-xs font-medium ${selectedTopic.id === t.id ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}>
+                                {t.name.split(' ')[0]}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between flex-wrap gap-2">
+                            <h4 className="text-xl font-bold text-zinc-100">{selectedTopic.name}</h4>
+                            <span className="rounded-md bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 font-mono text-[11px] text-blue-300">{selectedTopic.level}</span>
+                          </div>
+                          <p className="text-sm text-zinc-400">{selectedTopic.description}</p>
+                          <ul className="space-y-2.5">
+                            {selectedTopic.points.map((pt) => (
+                              <li key={pt} className="flex items-start gap-2.5 text-sm text-zinc-300">
+                                <span className="text-emerald-400 mt-0.5">✓</span>
+                                <span>{pt}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Sobre Mí */}
+                <section id="sobre-mi" className="py-20 border-t border-zinc-900 scroll-mt-16">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    <div className="lg:col-span-7 space-y-4">
+                      <span className="font-mono text-xs uppercase tracking-wider text-blue-400">Sobre mí</span>
+                      <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">Tecnología con criterio, cercanía y propósito.</h2>
+                      <p className="text-zinc-400 leading-relaxed">
+                        Soy <strong className="text-zinc-200">Ailyn Díaz</strong>, desarrolladora y especialista en datos apasionada por resolver problemas reales mediante código limpio, automatización inteligente y analítica clara.
+                      </p>
+                      <p className="text-zinc-400 leading-relaxed">
+                        Trabajo de manera flexible como freelancer en proyectos de TI y Ciencia de Datos, y acompaño procesos de aprendizaje como mentora para que Python, POO y SQL se conviertan en herramientas cotidianas.
+                      </p>
+                    </div>
+                    <div className="lg:col-span-5 space-y-3">
+                      {[
+                        ['Enfoque pragmático', 'Soluciones claras, mantenibles y alineadas con el objetivo real de cada proyecto.'],
+                        ['Flexibilidad técnica', 'Adaptada a empresas que automatizan procesos y a estudiantes que empiezan desde cero.'],
+                        ['Pasión por enseñar', 'Conceptos complejos de programación y datos traducidos en explicaciones aplicables.'],
+                      ].map(([title, desc]) => (
+                        <div key={title} className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4">
+                          <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
+                          <p className="mt-1 text-xs sm:text-sm text-zinc-400">{desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Contacto */}
+                <section id="contacto" className="py-20 border-t border-zinc-900 scroll-mt-16">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div className="lg:col-span-5 space-y-5">
+                      <span className="font-mono text-xs uppercase tracking-wider text-blue-400">Contacto</span>
+                      <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">Hablemos de tu próximo proyecto o mentoría.</h2>
+                      <p className="text-sm text-zinc-400">Cuéntame qué necesitas resolver o aprender. Respondo habitualmente en menos de 24 horas hábiles.</p>
+                      <div className="space-y-3 pt-2">
+                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">O escríbeme directamente por:</p>
+                        <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3">
+                          <a href={`mailto:${EMAIL}`} className="font-mono text-xs sm:text-sm text-zinc-200 hover:text-white">{EMAIL}</a>
+                          <button
+                            onClick={() => { navigator.clipboard?.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                            className="rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1 text-xs text-zinc-300"
+                          >
+                            {copied ? 'Copiado ✓' : 'Copiar'}
+                          </button>
+                        </div>
+                        <a
+                          href="https://wa.me/56944356791?text=Hola%20Ailyn%2C%20me%20gustar%C3%ADa%20consultar%20por%20tus%20servicios%20o%20tutor%C3%ADas."
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/15 hover:border-emerald-500/50 px-4 py-3 text-sm font-medium text-emerald-300 hover:text-emerald-200 transition-all"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon name="MessageCircle" className="h-4 w-4 text-emerald-400" />
+                            <span>Escribir por WhatsApp</span>
+                          </span>
+                          <span className="text-xs text-emerald-400/90">Chat directo →</span>
+                        </a>
+                        <div className="grid grid-cols-2 gap-3">
+                          <a href="https://github.com/skarlia" target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900 px-4 py-3 text-sm text-zinc-300">GitHub</a>
+                          <a href="https://www.linkedin.com/in/ailyndiazsalinas/" target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900 px-4 py-3 text-sm text-zinc-300">LinkedIn</a>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-7 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-6 sm:p-8">
+                      {contactSubmitted ? (
+                        <div className="py-10 text-center space-y-3">
+                          <p className="text-emerald-400 text-lg font-semibold">¡Mensaje enviado con éxito!</p>
+                          <p className="text-sm text-zinc-400">Gracias por escribir. Me pondré en contacto contigo muy pronto.</p>
+                          <button onClick={() => { setContactSubmitted(false); setContactForm({ name: '', email: '', message: '' }); }} className="rounded-xl border border-zinc-800 px-4 py-2 text-xs text-zinc-300">Enviar otro mensaje</button>
+                        </div>
+                      ) : (
+                        <form
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            setContactSending(true);
+                            setContactError('');
+                            try {
+                              await sendEmail({
+                                motivo: contactForm.topic,
+                                name: contactForm.name,
+                                email: contactForm.email,
+                                message: contactForm.message,
+                                _subject: `[${contactForm.topic}] Nuevo mensaje de ${contactForm.name}`,
+                              });
+                              setContactSubmitted(true);
+                            } catch (err) {
+                              setContactError(err.message || 'No se pudo enviar automáticamente.');
+                            } finally {
+                              setContactSending(false);
+                            }
+                          }}
+                          className="space-y-5"
+                        >
+                          <div className="space-y-1 pb-2 border-b border-zinc-800/80">
+                            <h3 className="text-lg font-semibold text-zinc-100">Envíame un mensaje</h3>
+                            <p className="text-xs sm:text-sm text-zinc-400">Déjame tus datos y te responderé directamente a tu correo.</p>
+                          </div>
+                          <div className="space-y-2">
+                            <span className="block text-xs font-medium text-zinc-300">Motivo de consulta</span>
+                            <div className="flex flex-wrap gap-2">
+                              {CONTACT_TOPICS.map((t) => (
+                                <button key={t} type="button" onClick={() => setContactForm((p) => ({ ...p, topic: t }))} className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-all ${contactForm.topic === t ? 'bg-blue-500/15 border-blue-500/50 text-blue-300' : 'bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:text-zinc-200'}`}>
+                                  {t}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-medium text-zinc-200">Tu nombre</label>
+                              <input required value={contactForm.name} onChange={(e) => setContactForm((p) => ({ ...p, name: e.target.value }))} placeholder="Ej. Camila Rojas" className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950/90 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none" />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-medium text-zinc-200">Tu correo (para responderte)</label>
+                              <input type="email" required value={contactForm.email} onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))} placeholder="tu@correo.com" className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950/90 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none" />
+                            </div>
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-medium text-zinc-200">¿En qué te puedo ayudar?</label>
+                            <textarea rows={4} required value={contactForm.message} onChange={(e) => setContactForm((p) => ({ ...p, message: e.target.value }))} placeholder="Cuéntame brevemente sobre tu proyecto o los temas que te gustaría ver en tutoría..." className="w-full rounded-xl border border-zinc-700/80 bg-zinc-950/90 px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none" />
+                          </div>
+                          {contactError && (
+                            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 space-y-1.5">
+                              <p>{contactError}</p>
+                              <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Contacto desde portafolio — ${contactForm.name}`)}&body=${encodeURIComponent(`Nombre: ${contactForm.name}\nCorreo: ${contactForm.email}\n\n${contactForm.message}`)}`} className="underline text-amber-300">
+                                Abrir mi correo con este mensaje →
+                              </a>
+                            </div>
+                          )}
+                          <button type="submit" disabled={contactSending} className="rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 px-6 py-3 text-sm font-semibold text-white transition-all">
+                            {contactSending ? 'Enviando...' : 'Enviar mensaje'}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              </main>
+
+              <footer className="border-t border-zinc-900 py-8 text-center text-xs text-zinc-500">
+                © {new Date().getFullYear()} Ailyn Díaz · Freelancer en TI, Datos & Mentora
+              </footer>
+            </div>
+
+            {/* Botón flotante WhatsApp */}
+            <a
+              href="https://wa.me/56944356791?text=Hola%20Ailyn%2C%20me%20gustar%C3%ADa%20consultar%20por%20tus%20servicios%20o%20tutor%C3%ADas."
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Escribir por WhatsApp"
+              title="Escribir por WhatsApp"
+              className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-zinc-900/90 hover:bg-emerald-600 px-4 py-3 text-sm font-medium text-emerald-300 hover:text-white shadow-xl shadow-black/40 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400"
+            >
+              <Icon name="MessageCircle" className="h-4 w-4" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
+
+            {/* Modal Agendar Diagnóstico */}
+            {modalOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div onClick={() => setModalOpen(false)} className="fixed inset-0 bg-black/75 backdrop-blur-sm" />
+                <div className="relative z-10 w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl animate-slide-up">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-zinc-100">Agendar diagnóstico</h3>
+                      <p className="text-xs text-zinc-400">Tema: {modalSubject}</p>
+                    </div>
+                    <button onClick={() => setModalOpen(false)} className="text-zinc-500 hover:text-zinc-200 p-1">✕</button>
+                  </div>
+                  {modalSubmitted ? (
+                    <div className="py-8 text-center space-y-3">
+                      <p className="text-emerald-400 font-semibold">¡Solicitud recibida!</p>
+                      <p className="text-sm text-zinc-400">Te contactaré pronto con opciones de horario.</p>
+                      <button onClick={() => setModalOpen(false)} className="rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-2 text-xs text-zinc-200">Cerrar</button>
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setModalSending(true);
+                        try {
+                          await sendEmail({
+                            tipo: 'Solicitud de diagnóstico',
+                            servicio: modalSubject,
+                            name: modalForm.name,
+                            email: modalForm.email,
+                            contexto: modalForm.notes || 'Sin comentarios',
+                            _subject: `Solicitud de diagnóstico: ${modalSubject} — ${modalForm.name}`,
+                          });
+                          setModalSubmitted(true);
+                        } catch {
+                          window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Solicitud de diagnóstico: ${modalSubject}`)}&body=${encodeURIComponent(`Nombre: ${modalForm.name}\nCorreo: ${modalForm.email}\nÁrea: ${modalSubject}\n\nContexto:\n${modalForm.notes || 'Sin comentarios'}`)}`;
+                        } finally {
+                          setModalSending(false);
+                        }
+                      }}
+                      className="space-y-4"
+                    >
+                      <input required value={modalForm.name} onChange={(e) => setModalForm((p) => ({ ...p, name: e.target.value }))} placeholder="Tu nombre" className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-blue-500 focus:outline-none" />
+                      <input type="email" required value={modalForm.email} onChange={(e) => setModalForm((p) => ({ ...p, email: e.target.value }))} placeholder="tu@correo.com" className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-blue-500 focus:outline-none" />
+                      <textarea rows={3} value={modalForm.notes} onChange={(e) => setModalForm((p) => ({ ...p, notes: e.target.value }))} placeholder="Breve contexto de lo que necesitas..." className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-blue-500 focus:outline-none" />
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-zinc-800 px-4 py-2 text-xs text-zinc-400">Cancelar</button>
+                        <button type="submit" disabled={modalSending} className="rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 px-5 py-2 text-xs font-semibold text-white">
+                          {modalSending ? 'Enviando...' : 'Solicitar diagnóstico'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>
